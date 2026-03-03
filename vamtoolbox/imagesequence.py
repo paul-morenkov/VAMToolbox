@@ -57,29 +57,33 @@ class ImageConfig:
         if self.N_u % 4 != 0 or self.N_v % 4 != 0:
             raise Exception("Image dimensions should be divisible by 4.")
 
-        self.rotate_angle = (
+        self.rotate_angle: float = (
             0.0 if "rotate_angle" not in kwargs else kwargs["rotate_angle"]
         )
-        self.u_offset = 0 if "u_offset" not in kwargs else kwargs["u_offset"]
-        self.v_offset = 0 if "v_offset" not in kwargs else kwargs["v_offset"]
+        self.u_offset: float = 0 if "u_offset" not in kwargs else kwargs["u_offset"]
+        self.v_offset: float = 0 if "v_offset" not in kwargs else kwargs["v_offset"]
 
-        self.invert_u = False if "invert_u" not in kwargs else kwargs["invert_u"]
-        self.invert_v = False if "invert_v" not in kwargs else kwargs["invert_v"]
+        self.invert_u: bool = False if "invert_u" not in kwargs else kwargs["invert_u"]
+        self.invert_v: bool = False if "invert_v" not in kwargs else kwargs["invert_v"]
 
-        self.array_num = 1 if "array_num" not in kwargs else kwargs["array_num"]
-        self.array_offset = 0 if "array_offset" not in kwargs else kwargs["array_offset"]
+        self.array_num: int = 1 if "array_num" not in kwargs else kwargs["array_num"]
+        self.array_offset: int = (
+            0 if "array_offset" not in kwargs else kwargs["array_offset"]
+        )
 
-        self.normalization_percentile = (
+        self.normalization_percentile: float | None = (
             None
             if "normalization_percentile" not in kwargs
             else kwargs["normalization_percentile"]
         )
-        self.intensity_scale = (
+        self.intensity_scale: float = (
             1.0 if "intensity_scale" not in kwargs else kwargs["intensity_scale"]
         )
-        self.bit_depth = 8 if "bit_depth" not in kwargs else kwargs["bit_depth"]
+        self.bit_depth: int = 8 if "bit_depth" not in kwargs else kwargs["bit_depth"]
 
-        self.size_scale = 1.0 if "size_scale" not in kwargs else kwargs["size_scale"]
+        self.size_scale: float = (
+            1.0 if "size_scale" not in kwargs else kwargs["size_scale"]
+        )
 
 
 class ImageSeq:
@@ -396,6 +400,8 @@ def _truncateIntensity(sinogram, maximum_intensity):
 
 
 def _rotate(sinogram, angle_deg):
-    mod_sinogram = ndimage.rotate(sinogram, angle_deg, axes=(0, 2), reshape=True, order=1)
+    mod_sinogram = ndimage.rotate(
+        sinogram, angle_deg, axes=(0, 2), reshape=True, order=1
+    )
 
     return mod_sinogram

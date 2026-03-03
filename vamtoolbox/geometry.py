@@ -733,7 +733,13 @@ def getInds(target: np.ndarray):
     return gel_inds, void_inds
 
 
-def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
+def rebinFanBeam(
+    sinogram: Sinogram,
+    vial_width: int,
+    N_screen: tuple[int, int],
+    n_write: float,
+    throw_ratio: float,
+) -> Sinogram:
     """
     Rebins a parallel ray projection geometry (telecentric) to a converging fan beam projection geometry that can be used when the photopolymer vial is NOT indexed matched to its surrounding, i.e. when the projector light is directly incident on the outer wall of the vial at an air-vial interface.
 
@@ -775,7 +781,15 @@ def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
     by a correction to the paper above in the near future (as of 18 Jan 2022).
     """
 
-    def rebin(b, xp, angles, x_samp, theta_samp, dxv_dxp, T=None):
+    def rebin(
+        b: np.ndarray,
+        xp: np.ndarray,
+        angles: np.ndarray,
+        x_samp: np.ndarray,
+        theta_samp: np.ndarray,
+        dxv_dxp: np.ndarray,
+        T: np.ndarray | None = None,
+    ) -> np.ndarray:
         """
         Function that calls the scipy interpolate function that performs the actual resampling
 
@@ -802,7 +816,7 @@ def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
             Resampled sinogram, including corrections for non-uniform fresnel transmission and change in differential area
         """
 
-        b_rebinned = interpolate.interpn(
+        b_rebinned: np.ndarray = interpolate.interpn(
             (xp, angles),
             b,
             (x_samp, theta_samp),
@@ -810,9 +824,8 @@ def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
             bounds_error=False,
             fill_value=0,
         )  # resampling happens here
-        b_rebinned = (
-            b_rebinned * dxv_dxp
-        )  # Correcting for change in differential area in radon space.  Very small correction, could probably be ignored in most cases.
+        # Correcting for change in differential area in radon space.  Very small correction, could probably be ignored in most cases.
+        b_rebinned = b_rebinned * dxv_dxp
 
         if T is not None:
             T_inv = 1 / T
@@ -827,13 +840,11 @@ def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
     N_U, N_V = N_screen
     n1 = 1  # refractive index of air
     n2 = n_write  # measured refractive index at the projection beam wavelength
-    vial_width = int(
-        vial_width
-    )  # Apparent vial width in the field of view of the projector.  Obtained by projecting projector columns and noting the first and last columns to intersect the vial vall.
+    # Apparent vial width in the field of view of the projector.  Obtained by projecting projector columns and noting the first and last columns to intersect the vial vall.
+    vial_width = int(vial_width)
 
-    throw_ratio_pix = (
-        throw_ratio * N_U
-    )  # Throw ratio x number of pixels in the horizontal direction.  Change this depending on projector width in pixels.
+    # Throw ratio x number of pixels in the horizontal direction.  Change this depending on projector width in pixels.
+    throw_ratio_pix = throw_ratio * N_U
 
     Rv = (vial_width / 2) * np.sqrt(
         1 + ((vial_width) / (2 * throw_ratio_pix)) ** 2
@@ -875,7 +886,7 @@ def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
         1
         - (
             (n1 * np.cos(thetai) - n2 * np.cos(thetat))
-            / ((n1 * np.cos(thetai) + n2 * np.cos(thetat)))
+            / (n1 * np.cos(thetai) + n2 * np.cos(thetat))
         )
         ** 2
     )
@@ -883,7 +894,7 @@ def rebinFanBeam(sinogram, vial_width, N_screen, n_write, throw_ratio):
         1
         - (
             (n1 * np.cos(thetat) - n2 * np.cos(thetai))
-            / ((n1 * np.cos(thetat) + n2 * np.cos(thetai)))
+            / (n1 * np.cos(thetat) + n2 * np.cos(thetai))
         )
         ** 2
     )
