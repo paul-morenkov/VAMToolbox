@@ -9,6 +9,7 @@ __pycache__/
 *DELETE*
 
 *_build*
+build/
 
 
 vamtoolbox/test
