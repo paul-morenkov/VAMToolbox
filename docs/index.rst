@@ -12,6 +12,7 @@ VAMToolbox documentation
 .. warning::
 
    This project is under active development!
+   The documentation will be updated soon!
 
 
 
